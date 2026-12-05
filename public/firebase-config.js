@@ -6,5 +6,5 @@ window.FIREBASE_CONFIG = {
   projectId: "cloud-3b114",
   storageBucket: "cloud-3b114.firebasestorage.app",
   messagingSenderId: "212808371916",
-  appId: "1:212808371916:web:854e727a191de67385fc69"
+  appId: "1:212808371916:web:854e727a191de67385fc69",
 };
