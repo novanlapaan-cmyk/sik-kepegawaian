@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistem Informasi Kepegawaian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--indigo:#1f2a5a;--indigo2:#2d3b82;--madder:#b5333a;--saffron:#e8a33d;--bg:#f3f5f9;--card:#fff;--tx:#18203d;--mut:#667090;--bd:#e1e5ef;--ok:#1f8a5b;--warn:#c27a10;--no:#b5333a;--side:#1f2a5a;--hov:#f0f3fb;
+--head:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"DM Sans",system-ui,Arial,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1426;--card:#171e38;--tx:#e9edfa;--mut:#99a3c4;--bd:#283052;--side:#0b1020;--hov:#1d2645;--indigo2:#8ea2ff}}
+*{box-sizing:border-box}body{margin:0;font-family:var(--body);background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--head);margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;font-weight:500;background:var(--indigo);color:#fff;transition:transform .12s,background .12s}
+button:hover{background:var(--indigo2)}button:active{transform:scale(.97)}button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd)}button.sec:hover{background:var(--hov)}button.del{background:transparent;color:var(--no);border:1px solid var(--bd);padding:7px 11px}button.del:hover{background:var(--no);color:#fff}button.sm{padding:7px 11px}
+input,select,textarea{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+.hide{display:none!important}
+/* ikat motif */
+.ikat{background-color:var(--indigo);background-image:
+ conic-gradient(from 45deg at 50% 50%,transparent 0 25%,rgba(232,163,61,.55) 0 50%,transparent 0 75%,rgba(181,51,58,.5) 0),
+ linear-gradient(135deg,rgba(255,255,255,.06) 25%,transparent 25% 75%,rgba(255,255,255,.06) 75%);
+ background-size:56px 56px,28px 28px}
+/* login */
+#login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.hero{position:relative;color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:flex-end}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(18,26,66,.96) 38%,rgba(18,26,66,.2))}
+.hero>*{position:relative}.hero h1{font-size:clamp(34px,4.6vw,56px);line-height:1.02;font-weight:800;max-width:11ch}.hero p{max-width:34ch;color:#d6dcf5;line-height:1.5;margin:14px 0 0}
+.formside{display:flex;align-items:center;justify-content:center;padding:32px}
+.fbox{width:min(380px,100%)}.fbox h2{font-size:28px;margin-bottom:6px}.fbox .note{margin:0 0 22px}
+.fbox label{display:block;font-size:14px;font-weight:500;margin:0 0 6px}.fbox .row{margin-bottom:16px}
+.note{color:var(--mut);font-size:14px}.err{color:var(--no);font-size:14px;min-height:20px;margin-top:10px}
+.demo{margin-top:20px;padding:12px 14px;border:1px dashed var(--bd);border-radius:10px;font-size:13px;color:var(--mut)}
+/* shell */
+#app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:var(--side);color:#dfe5ff;display:flex;flex-direction:column;padding:22px 16px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:30px;padding:0 6px}.logo{width:38px;height:38px;border-radius:10px}
+.brand b{font-family:var(--head);font-size:17px;line-height:1.1;display:block}.brand span{font-size:12px;color:#9ba7d6}
+nav button{display:flex;width:100%;gap:10px;align-items:center;background:transparent;color:#c8d0f0;text-align:left;margin-bottom:4px;padding:11px 12px}
+nav button:hover{background:rgba(255,255,255,.08)}nav button.on{background:#fff;color:var(--indigo);font-weight:700}
+.me{margin-top:auto;padding:12px 8px 0;border-top:1px solid rgba(255,255,255,.12);font-size:13px;color:#9ba7d6}.me b{color:#fff;display:block;margin-bottom:8px;font-weight:500}
+.me button{width:100%;background:rgba(255,255,255,.1)}
+main{padding:30px 34px;max-width:1180px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}.top h2{font-size:30px}.top p{margin:4px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px}.tile span{color:var(--mut);font-size:14px}.tile b{display:block;font-family:var(--head);font-size:30px;margin-top:6px}
+.tile.big{background:var(--indigo);border-color:var(--indigo);color:#fff}.tile.big span{color:#c8d0f0}.tile.big b{color:var(--saffron);font-size:34px}
+.two{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px}.card h3{font-size:18px;margin-bottom:16px}
+.bars{display:grid;gap:12px}.bar{display:grid;grid-template-columns:150px 1fr 34px;gap:10px;align-items:center;font-size:14px}.bar i{display:block;height:12px;border-radius:99px;background:var(--hov);overflow:hidden}.bar i em{display:block;height:100%;background:var(--indigo2);border-radius:99px;transition:width .6s}.bar:nth-child(odd) i em{background:var(--madder)}.bar b{text-align:right}
+.donutw{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.donut{width:132px;height:132px;border-radius:50%;position:relative;flex:none}.donut::after{content:"";position:absolute;inset:26px;background:var(--card);border-radius:50%}
+.leg{display:grid;gap:8px;font-size:14px}.leg span{display:flex;align-items:center;gap:8px}.leg u{width:12px;height:12px;border-radius:4px;display:inline-block}
+.recent{display:grid;gap:10px}.rec{display:flex;gap:12px;align-items:center}.rec small{color:var(--mut);display:block}
+/* table */
+.bar2{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.bar2 .s{flex:1;min-width:200px}.bar2 select{width:auto}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mut);font-weight:500;padding:10px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:12px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}tbody tr:hover{background:var(--hov)}
+.who{display:flex;gap:12px;align-items:center}.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none}.who small{color:var(--mut);display:block}
+.badge{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:500;border:1px solid}.aktif{color:var(--ok);border-color:var(--ok)}.cuti{color:var(--warn);border-color:var(--warn)}.nonaktif{color:var(--no);border-color:var(--no)}
+.acts{display:flex;gap:6px;justify-content:flex-end}
+/* drawer */
+dialog{margin:0 0 0 auto;height:100vh;max-height:100vh;width:min(460px,100vw);border:0;border-left:1px solid var(--bd);background:var(--card);color:var(--tx);padding:26px;overflow:auto}
+dialog[open]{animation:slide .22s ease-out}@keyframes slide{from{transform:translateX(40px);opacity:0}}
+dialog::backdrop{background:rgba(10,14,30,.55)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.grid label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:6px}.full{grid-column:1/-1}
+.foot{display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:-26px;background:var(--card);padding:14px 0}
+.empty{text-align:center;padding:40px 10px;color:var(--mut)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--indigo);color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:50}#toast.show{opacity:1;transform:translateX(-50%)}
+@media(max-width:860px){#login{grid-template-columns:1fr}.hero{min-height:240px;padding:28px}.hero h1{font-size:34px}
+ #app{grid-template-columns:1fr}aside{position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;flex-direction:row;padding:8px;z-index:20}.brand,.me b{display:none}nav{display:flex;flex:1;gap:6px}nav button{justify-content:center;margin:0}.me{margin:0 0 0 6px;padding:0;border:0}.me button{padding:11px 14px}
+ main{padding:20px 16px 96px}.two{grid-template-columns:1fr}.bar{grid-template-columns:110px 1fr 28px}.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <div class="hero ikat"><div>
+    <h1>Data pegawai, rapi di satu tempat.</h1>
+    <p>Kelola pegawai, departemen, dan jabatan dari browser. Semua tersimpan di cloud dan langsung ter-update.</p>
+  </div></div>
+  <div class="formside"><div class="fbox">
+    <h2>Masuk ke akun admin</h2><p class="note">Gunakan email dan password admin.</p>
+    <div class="row"><label for="u">Email</label><input id="u" value="admin@sik.com" autocomplete="off"></div>
+    <div class="row"><label for="p">Password</label><input id="p" type="password" onkeydown="if(event.key==='Enter')login()"></div>
+    <button style="width:100%" onclick="login()">Masuk</button><div id="lerr" class="err"></div>
+    <div class="demo">Akun demo: <b>admin@sik.com</b> / <b>admin123</b></div>
+  </div></div>
+</section>
+
+<div id="app" class="hide">
+  <aside>
+    <div class="brand"><div class="logo ikat"></div><div><b>Kepegawaian</b><span>Universitas Citra Bangsa</span></div></div>
+    <nav><button id="n_dash" class="on" onclick="show('dash')">◧ Dashboard</button><button id="n_peg" onclick="show('peg')">☰ Pegawai</button></nav>
+    <div class="me"><b>Admin</b><button onclick="logout()">Keluar</button></div>
+  </aside>
+  <main>
+    <section id="v_dash">
+      <div class="top"><div><h2>Ringkasan pegawai</h2><p class="note" id="dsub">Memuat data dari Firestore...</p></div><button onclick="show('peg');openForm()">Tambah pegawai</button></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="two">
+        <div class="card"><h3>Pegawai per departemen</h3><div class="bars" id="bars"></div></div>
+        <div class="card"><h3>Status kepegawaian</h3><div class="donutw"><div class="donut" id="donut"></div><div class="leg" id="leg"></div></div></div>
+      </div>
+      <div class="card"><h3>Pegawai terbaru</h3><div class="recent" id="recent"></div></div>
+    </section>
+    <section id="v_peg" class="hide">
+      <div class="top"><div><h2>Daftar pegawai</h2><p class="note" id="cnt"></p></div><div style="display:flex;gap:8px"><button class="sec" onclick="exportCsv()">Ekspor CSV</button><button onclick="openForm()">Tambah pegawai</button></div></div>
+      <div class="card">
+        <div class="bar2"><input class="s" id="q" placeholder="Cari nama, NIP, atau jabatan" oninput="render()"><select id="fd" onchange="render()"></select></div>
+        <div class="tw"><table><thead><tr><th>Pegawai</th><th>NIP</th><th>Departemen</th><th>Jabatan</th><th>Gaji</th><th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+        <p id="load" class="empty">Memuat data dari Firestore...</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg"><form method="dialog" onsubmit="return false">
+  <h3 id="dt" style="font-size:24px">Tambah pegawai</h3><p class="note" style="margin:4px 0 0">NIP dan nama wajib diisi.</p>
+  <div class="grid">
+    <label>NIP<input id="f_nip"></label><label>Nama lengkap<input id="f_nama"></label>
+    <label>Jenis kelamin<select id="f_jk"><option>Laki-laki</option><option>Perempuan</option></select></label>
+    <label>Tanggal masuk<input id="f_tgl" type="date"></label>
+    <label>Departemen<select id="f_dep"></select></label><label>Jabatan<select id="f_jab"></select></label>
+    <label>Gaji (Rp)<input id="f_gaji" type="number" min="0"></label>
+    <label>Status<select id="f_st"><option value="aktif">Aktif</option><option value="cuti">Cuti</option><option value="nonaktif">Nonaktif</option></select></label>
+    <label>Email<input id="f_email" type="email"></label><label>Telepon<input id="f_hp"></label>
+    <label class="full">Alamat<textarea id="f_alamat" rows="2"></textarea></label>
+  </div>
+  <div class="foot"><button type="button" class="sec" onclick="dlg.close()">Batal</button><button type="button" onclick="save()">Simpan pegawai</button></div>
+</form></dialog>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+const DEP=["Keuangan","SDM","Teknologi Informasi","Pemasaran","Operasional","Hukum"];
+const JAB={"Keuangan":["Kepala Bagian","Akuntan","Staf Keuangan"],"SDM":["Kepala Bagian","Staf Rekrutmen","Staf Administrasi"],"Teknologi Informasi":["Kepala Bagian","Programmer","Administrator Jaringan"],"Pemasaran":["Kepala Bagian","Staf Pemasaran","Desainer"],"Operasional":["Kepala Bagian","Supervisor","Staf Operasional"],"Hukum":["Kepala Bagian","Staf Legal"]};
+const COL=["#1f2a5a","#b5333a","#c27a10","#1f8a5b","#2d3b82","#7a3b8f"];
+const STC={aktif:"#1f8a5b",cuti:"#e8a33d",nonaktif:"#b5333a"};
+let db,col,data=[],editId=null;
+try{firebase.initializeApp(window.FIREBASE_CONFIG);db=firebase.firestore();col=db.collection("pegawai")}catch(e){console.error(e)}
+const $=id=>document.getElementById(id);
+const rp=n=>"Rp "+Number(n||0).toLocaleString("id-ID");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ini=n=>n.split(" ").slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const av=n=>`<div class="av" style="background:${COL[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%COL.length]}">${esc(ini(n))}</div>`;
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2200)}
+function login(){if(["admin","admin@sik.com"].includes($("u").value.trim().toLowerCase())&&$("p").value==="admin123"){sessionStorage.setItem("sik","1");start()}else $("lerr").textContent="Email atau password salah. Coba lagi."}
+function logout(){sessionStorage.removeItem("sik");location.reload()}
+function start(){$("login").classList.add("hide");$("app").classList.remove("hide");init()}
+function show(v){["dash","peg"].forEach(k=>{$("v_"+k).classList.toggle("hide",k!==v);$("n_"+k).classList.toggle("on",k===v)});scrollTo(0,0)}
+if(sessionStorage.getItem("sik"))start();
+function init(){
+  $("fd").innerHTML='<option value="">Semua departemen</option>'+DEP.map(d=>`<option>${d}</option>`).join("");
+  $("f_dep").innerHTML=DEP.map(d=>`<option>${d}</option>`).join("");$("f_dep").onchange=()=>fillJab();fillJab();
+  col.orderBy("nip").onSnapshot(async s=>{
+    if(s.empty&&!window._seeded){window._seeded=true;await seed();return}
+    data=s.docs.map(d=>({id:d.id,...d.data()}));$("load").classList.add("hide");render()
+  },e=>{$("load").textContent="Gagal memuat data: "+e.message+". Periksa firebase-config.js dan aturan Firestore."})
+}
+function fillJab(sel){$("f_jab").innerHTML=JAB[$("f_dep").value].map(j=>`<option>${j}</option>`).join("");if(sel)$("f_jab").value=sel}
+function render(){
+  const q=$("q").value.toLowerCase(),fd=$("fd").value;
+  const rows=data.filter(p=>(!fd||p.departemen===fd)&&(!q||[p.nip,p.nama,p.jabatan].join(" ").toLowerCase().includes(q)));
+  $("tb").innerHTML=rows.map(p=>`<tr><td><div class="who">${av(p.nama)}<div><b>${esc(p.nama)}</b><small>${esc(p.email)}</small></div></div></td><td>${esc(p.nip)}</td><td>${esc(p.departemen)}</td><td>${esc(p.jabatan)}</td><td>${rp(p.gaji)}</td><td><span class="badge ${p.status}">${esc(p.status)}</span></td><td><div class="acts"><button class="sec sm" onclick="openForm('${p.id}')">Ubah</button><button class="del" onclick="del('${p.id}')">Hapus</button></div></td></tr>`).join("")||`<tr><td colspan=7 class="empty">Tidak ada pegawai yang cocok. Ubah kata kunci atau filter.</td></tr>`;
+  $("cnt").textContent=rows.length+" dari "+data.length+" pegawai ditampilkan";
+  dash()
+}
+function dash(){
+  const n=data.length,st=k=>data.filter(p=>p.status===k).length,tot=data.reduce((a,p)=>a+Number(p.gaji||0),0);
+  $("dsub").textContent=n?`${n} pegawai tersimpan di Cloud Firestore`:"Belum ada data pegawai";
+  $("tiles").innerHTML=`<div class="tile big"><span>Total pegawai</span><b>${n}</b></div><div class="tile"><span>Pegawai aktif</span><b>${st("aktif")}</b></div><div class="tile"><span>Departemen</span><b>${new Set(data.map(p=>p.departemen)).size}</b></div><div class="tile"><span>Total gaji per bulan</span><b style="font-size:22px">${rp(tot)}</b></div>`;
+  const per=DEP.map(d=>[d,data.filter(p=>p.departemen===d).length]),mx=Math.max(1,...per.map(x=>x[1]));
+  $("bars").innerHTML=per.map(([d,c])=>`<div class="bar"><span>${d}</span><i><em style="width:${c/mx*100}%"></em></i><b>${c}</b></div>`).join("");
+  const parts=["aktif","cuti","nonaktif"];let acc=0;
+  $("donut").style.background=n?"conic-gradient("+parts.map(k=>{const s=acc/n*100;acc+=st(k);return `${STC[k]} ${s}% ${acc/n*100}%`}).join(",")+")":"var(--hov)";
+  $("leg").innerHTML=parts.map(k=>`<span><u style="background:${STC[k]}"></u>${k[0].toUpperCase()+k.slice(1)}: <b>${st(k)}</b></span>`).join("");
+  $("recent").innerHTML=[...data].sort((a,b)=>(b.tglMasuk||"").localeCompare(a.tglMasuk||"")).slice(0,5).map(p=>`<div class="rec">${av(p.nama)}<div><b>${esc(p.nama)}</b><small>${esc(p.jabatan)}, ${esc(p.departemen)}</small></div><span class="note" style="margin-left:auto">${esc(p.tglMasuk)}</span></div>`).join("")||'<p class="empty">Belum ada data.</p>'
+}
+function openForm(id){
+  editId=id||null;const p=id?data.find(x=>x.id===id):{};$("dt").textContent=id?"Ubah pegawai":"Tambah pegawai";
+  $("f_nip").value=p.nip||"";$("f_nama").value=p.nama||"";$("f_jk").value=p.jk||"Laki-laki";$("f_tgl").value=p.tglMasuk||"";
+  $("f_dep").value=p.departemen||DEP[0];fillJab(p.jabatan);$("f_gaji").value=p.gaji||"";$("f_st").value=p.status||"aktif";
+  $("f_email").value=p.email||"";$("f_hp").value=p.telepon||"";$("f_alamat").value=p.alamat||"";dlg.showModal()
+}
+async function save(){
+  if(!$("f_nip").value.trim()||!$("f_nama").value.trim())return toast("NIP dan nama wajib diisi");
+  const o={nip:$("f_nip").value.trim(),nama:$("f_nama").value.trim(),jk:$("f_jk").value,tglMasuk:$("f_tgl").value,departemen:$("f_dep").value,jabatan:$("f_jab").value,gaji:Number($("f_gaji").value||0),status:$("f_st").value,email:$("f_email").value,telepon:$("f_hp").value,alamat:$("f_alamat").value};
+  const was=editId;was?await col.doc(was).update(o):await col.add(o);dlg.close();toast(was?"Data pegawai disimpan":"Pegawai ditambahkan")
+}
+async function del(id){if(confirm("Hapus data pegawai ini?")){await col.doc(id).delete();toast("Pegawai dihapus")}}
+function exportCsv(){
+  const h=["nip","nama","jk","tglMasuk","departemen","jabatan","gaji","status","email","telepon","alamat"];
+  const c=[h.join(",")].concat(data.map(p=>h.map(k=>`"${String(p[k]??"").replace(/"/g,'""')}"`).join(",")));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c.join("\n")],{type:"text/csv"}));a.download="pegawai.csv";a.click();toast("Data diekspor ke pegawai.csv")
+}
+async function seed(){
+  const dep=DEP;
+  const fn=["Yohanes","Maria","Markus","Fransiska","Daniel","Agnes","Petrus","Yosefina","Andreas","Katarina","Benyamin","Debora","Stefanus","Ruth","Gabriel","Elisabet","Antonius","Margareta","Frans","Selvi","Yakobus","Natalia","Imanuel","Oktavia","Rinto"];
+  const ln=["Lapaan","Taebenu","Nenobais","Boimau","Fanggidae","Lay","Manafe","Ndun","Pello","Seran","Tefa","Bessie","Kolo","Amalo","Leki","Messakh"];
+  const batch=db.batch();
+  for(let i=0;i<55;i++){
+    const d=dep[i%dep.length],js=JAB[d],jab=i<dep.length?js[0]:js[1+(i%(js.length-1))];
+    const nama=fn[i%fn.length]+" "+ln[(i*7+3)%ln.length],yr=2012+(i%13),mo=1+(i%12),dy=1+((i*3)%28);
+    const nip="19"+(85+(i%15))+String(mo).padStart(2,"0")+String(dy).padStart(2,"0")+"20"+String(yr).slice(2)+String(1000+i);
+    batch.set(col.doc(),{nip,nama,jk:i%2?"Perempuan":"Laki-laki",tglMasuk:`${yr}-${String(mo).padStart(2,"0")}-${String(dy).padStart(2,"0")}`,departemen:d,jabatan:jab,gaji:(jab==="Kepala Bagian"?12:5+(i%6))*1000000+(i%4)*250000,status:i%17===0?"cuti":i%23===0?"nonaktif":"aktif",email:nama.toLowerCase().replace(/ /g,".")+"@perusahaan.co.id",telepon:"0812"+String(30000000+i*7919).slice(0,8),alamat:"Jl. "+ln[(i*5)%ln.length]+" No. "+(1+i%40)+", Kupang, NTT"})
+  }
+  await batch.commit()
+}
+</script>
+</body>
+</html>
